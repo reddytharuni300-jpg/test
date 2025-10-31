@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Python Foundations (1-Week Crash Course)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#1D4ED8', // Primary Blue
+                        'secondary': '#FBBF24', // Yellow Accent
+                        'background': '#F9FAFB',
+                        'card': '#FFFFFF',
+                        'success': '#10B981', // Green
+                        'failure': '#EF4444', // Red
+                        'star': '#FBBF24', // Yellow for stars
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .video-link {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .video-link:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .quiz-option-label {
+            transition: all 0.1s;
+            cursor: pointer;
+        }
+        .quiz-option-label:hover {
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            background-color: #F3F4F6;
+        }
+        .correct-answer {
+            background-color: #D1FAE5; /* Green-100 */
+            border-color: #10B981;
+        }
+        .incorrect-answer {
+            background-color: #FEE2E2; /* Red-100 */
+            border-color: #EF4444;
+        }
+        @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.8; }
+        }
+        .animate-pulse {
+          animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        /* Custom styles for Certificate Print View */
+        @media print {
+            body > *:not(#certificate-print-area) {
+                display: none !important;
+            }
+            #certificate-print-area {
+                display: block !important;
+                /* Resetting margins and sizing for print */
+                width: 100%;
+                height: 100%;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none;
+            }
+        }
+
+        /* Star Rating CSS */
+        .rating-group {
+            display: inline-block;
+            direction: rtl; /* Stars flow right to left */
+        }
+        .rating-group > input {
+            display: none;
+        }
+        .rating-group > label {
+            float: right;
+            padding: 0 5px;
+            font-size: 30px;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        /* Style for checked stars and those before them (to the right, due to rtl) */
+        .rating-group > input:checked ~ label, 
+        .rating-group > input:checked + label:hover,
+        .rating-group > input:checked ~ label:hover,
+        .rating-group > input:checked ~ label:hover ~ label,
+        .rating-group > label:hover ~ label:hover,
+        .rating-group > label:hover {
+            color: '#FBBF24'; /* Secondary/Star yellow color */
+        }
+        .rating-group > label:hover ~ input:checked ~ label,
+        .rating-group > label:hover ~ label:hover ~ label {
+            color: '#FBBF24';
+        }
+
+    </style>
+</head>
+<body class="bg-background min-h-screen p-4 sm:p-6 font-sans">
+
+    <div id="app" class="max-w-4xl mx-auto">
+        <header class="text-center py-6">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900">
+                <span class="text-primary mr-2">📺</span> Comprehensive Python Foundations
+            </h1>
+            <p class="text-gray-500 mt-1">1-Week Crash Course: All core concepts in a single roadmap.</p>
+        </header>
+
+        <div id="roadmap-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 p-2 rounded-xl bg-card shadow-xl">
+            </div>
+
+        <div id="main-content" class="bg-card p-6 sm:p-8 rounded-xl shadow-2xl transition-all duration-300">
+            </div>
+
+        <div id="certificate-print-area" class="hidden"></div>
+
+
+        <div id="dynamic-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+            <div class="bg-card p-6 rounded-xl shadow-2xl max-w-sm w-full text-center">
+                <h3 id="modal-title" class="text-2xl font-bold mb-3"></h3>
+                <div id="modal-content" class="text-gray-700 mb-4 space-y-4"></div> 
+                <button id="modal-action-button" onclick="closeModal()" class="w-full py-2 px-4 bg-primary text-white font-semibold rounded-lg hover:bg-opacity-90 transition duration-150">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STRUCTURES ---
+
+        const YOUTUBE_PLACEHOLDER = "https://placeholder.link/replace-me"; // General placeholder for videos needing actual links
+        const LIST_TUPLE_SET_URL = "https://www.youtube.com/watch?v=gOMW_n2-2Mw"; // Link for Lists, Sets, and Tuples
+        const DICTIONARY_URL = "https://www.youtube.com/watch?v=brnsFCa7npc"; // Link for Dictionaries
+        const FUNCTION_URL = "https://www.youtube.com/watch?v=jpqi_HRdpGA"; // New link for Functions
+
+        const weeklyData = {
+            1: {
+                title: "Comprehensive Foundations", 
+                videos: [
+                    // Core Basics
+                    { title: "1. Python Installation and VS Code Setup", url: "https://www.youtube.com/watch?v=r1nkXw8ffOk" },
+                    { title: "2. Variables and Dynamic Typing", url: "https://www.youtube.com/watch?v=_pNx8uEmHI0" }, 
+                    { title: "3. Core Data Types (Int, Float, String, Boolean)", url: "https://www.youtube.com/watch?v=JXQ_lFGM0bg" }, 
+                    { title: "4. Input/Output with `print()` and `input()`", url: "https://www.youtube.com/watch?v=XFRyVsSdT28" },
+                    { title: "5. Arithmetic and Comparison Operators", url: "https://www.youtube.com/watch?v=ri4UgDJcwVU" },
+                    // Control Flow & Functions
+                    { title: "6. Conditional Logic (`if`, `elif`, `else`)", url: "http://www.youtube.com/watch?v=9xiFcK3MRYA" }, 
+                    { title: "7. Iteration: `for` and `while` Loops", url: "http://www.youtube.com/watch?v=6iF8Xb7Z3wQ" }, // Updated URL
+                    // Modules 8 (Lists/Tuples) and 9 (Dictionaries/Sets) now have distinct links
+                    { title: "8. Lists, Tuples, and List Methods", url: LIST_TUPLE_SET_URL }, 
+                    { title: "9. Dictionaries, Sets, and Key-Value Pairs", url: DICTIONARY_URL }, 
+                    { title: "10. Defining and Calling Custom Functions", url: FUNCTION_URL },
+                ],
+                projectHint: "Build a **Contact Book Management System**. Use a **dictionary** to store contact names and phone numbers. Implement **functions** to add, search (using **loops**), and delete contacts, and use **if/elif/else** statements for the main menu selection.",
+            },
+        };
+
+        const quizData = {
+            1: [
+                // Q1-Q10: Existing Basic Questions
+                { id: 1, question: "Which is the correct way to assign the value '10' to a variable named 'x'?", options: ["x <- 10", "x := 10", "x = 10", "var x = 10"], answer: "x = 10", explanation: "In Python, the `=` symbol is the **assignment operator** used to store a value in a variable." },
+                { id: 2, question: "What is the primary data type used for decimal numbers in Python?", options: ["int", "decimal", "float", "double"], answer: "float", explanation: "The **`float`** (floating-point number) data type is used to represent numbers with a decimal point." },
+                { id: 3, question: "Which operator performs floor division (discards the remainder)?", options: ["/", "//", "%", "**"], answer: "//", explanation: "The **`//`** operator performs floor division, which rounds the result down to the nearest whole number." },
+                { id: 4, question: "What will the output of `print('2' + '3')` be?", options: ["5", "23", "2+3", "Error"], answer: "23", explanation: "Since '2' and '3' are strings, the `+` operator performs **string concatenation**, joining them together." },
+                { id: 5, question: "What function is used to convert a string to an integer?", options: ["str()", "float()", "int()", "convert()"], answer: "int()", explanation: "The built-in **`int()`** function casts or converts a value into an integer type." },
+                { id: 6, question: "Which of these is a valid Python variable name?", options: ["1st_year", "for", "_myVar", "my-var"], answer: "_myVar", explanation: "Variable names cannot start with a digit (`1st_year`) and cannot be reserved keywords (`for`) or contain hyphens (`my-var`). Starting with an underscore (`_myVar`) is valid." },
+                { id: 7, question: "How do you check the data type of a variable `v`?", options: ["v.type", "type(v)", "get_type(v)", "v.dtype"], answer: "type(v)", explanation: "The built-in **`type()`** function returns the class or type of the object passed to it." },
+                { id: 8, question: "What does the `\\n` character represent in a string?", options: ["A tab stop", "A newline", "An empty space", "The null character"], answer: "A newline", explanation: "The **`\\n`** is an escape sequence that inserts a newline character into the output." },
+                { id: 9, question: "What is the result of `5 % 3` (modulo operator)?", options: ["1", "2", "0", "1.66"], answer: "2", explanation: "The modulo operator (`%`) returns the **remainder** of the division of the left operand by the right operand (5 divided by 3 is 1 with a remainder of 2)." },
+                { id: 10, question: "Python is an example of what type of language?", options: ["Compiled", "Interpreted", "Assembly", "Machine"], answer: "Interpreted", explanation: "Python code is executed line-by-line by an **interpreter** at runtime, rather than being compiled fully beforehand." },
+
+                // Q11-Q20: Control Flow, Data Structures, and Functions
+                { id: 11, question: "What keyword is used to start a conditional block when the previous `if` condition was false?", options: ["else if", "otherwise", "elif", "except"], answer: "elif", explanation: "Python uses the short form **`elif`** (short for 'else if') to check a new condition after an initial `if` statement fails." },
+                { id: 12, question: "Which loop is generally preferred for iterating a specific number of times or over a sequence?", options: ["do-while", "loop", "for", "iterate"], answer: "for", explanation: "The **`for`** loop is ideal for definite iteration (knowing the number of iterations beforehand), especially when iterating over items in a list or range." },
+                { id: 13, question: "How do you define a function named `calculate` that takes two arguments, `a` and `b`?", options: ["function calculate(a, b):", "def calculate(a, b):", "func calculate(a, b):", "define calculate(a, b):"], answer: "def calculate(a, b):", explanation: "Python uses the keyword **`def`** to define a function, followed by the function name and arguments in parentheses." },
+                { id: 14, question: "Which of the following data structures is mutable (changeable) and ordered?", options: ["Tuple", "Set", "String", "List"], answer: "List", explanation: "**Lists** are ordered (elements have an index) and mutable (elements can be changed, added, or removed after creation)." },
+                { id: 15, question: "How do you access the value 'apple' in the dictionary `d = {'fruit': 'apple', 'color': 'red'}`?", options: ["d['fruit']", "d.fruit", "d(0)", "d.value(0)"], answer: "d['fruit']", explanation: "Dictionary values are accessed using their associated **key** inside square brackets." },
+                { id: 16, question: "What is the keyword used inside a function to send a value back to the caller?", options: ["send", "yield", "output", "return"], answer: "return", explanation: "The **`return`** keyword is used to exit a function and pass a result back to the calling code." },
+                { id: 17, question: "Which method is used to add an item to the end of a list called `my_list`?", options: ["my_list.add(item)", "my_list.insert_end(item)", "my_list.append(item)", "my_list.push(item)"], answer: "my_list.append(item)", explanation: "The **`append()`** method is the standard way to add a single item to the end of a Python list." },
+                { id: 18, question: "What is the result of the expression `[1, 2] * 3`?", options: ["[1, 2, 1, 2, 1, 2]", "[3, 6]", "Error", "[3, 6, 9]"], answer: "[1, 2, 1, 2, 1, 2]", explanation: "Multiplying a list by an integer creates a new list by **repeating** the original list's contents that many times." },
+                { id: 19, question: "What type of arguments are used to define a function signature like `def greet(name, message='Hello'):`?", options: ["Positional-only", "Keyword-only", "Default", "Mandatory"], answer: "Default", explanation: "Arguments with a pre-assigned value (like `message='Hello'`) are called **default arguments** and are optional when calling the function." },
+                { id: 20, question: "Which conditional operator means 'not equal to'?", options: ["!==", "<>", "!=", "not=="], answer: "!=", explanation: "The **`!=`** operator checks if the value of the two operands are not equal." },
+            ],
+        };
+
+        // --- STATE & CORE LOGIC ---
+
+        let currentWeek = 0; // Start at 0 for the dashboard
+        let quizAnswers = {}; // To store user's selections { questionId: selectedOption }
+        const totalWeeks = Object.keys(weeklyData).length;
+        let userFullName = "A Python Foundation Student"; // Global variable for the certificate name
+
+        // Utility to get the color for a given week number
+        function getWeekColor(week) {
+            // week 1 is always the active one in this single-week course, but we keep the structure
+            if (week === 1) return 'bg-primary text-white shadow-lg shadow-primary/50';
+            return 'bg-gray-200 text-gray-500 cursor-not-allowed';
+        }
+        
+        // New function to update the user's name across all inputs
+        function updateUserFullName(name) {
+            // Update the global variable
+            if (name.trim() !== "") {
+                userFullName = name.trim();
+            } else {
+                userFullName = "A Python Foundation Student"; // Revert to default if blank
+            }
+            // Sync the name across all input fields (modal and review page)
+            ['modal-student-name-input', 'review-student-name-input'].forEach(id => {
+                const input = document.getElementById(id);
+                if (input && input.id !== document.activeElement.id) {
+                    input.value = userFullName === 'A Python Foundation Student' ? '' : userFullName;
+                }
+            });
+        }
+
+        // --- MODAL FUNCTIONS ---
+
+        function showModal(title, contentHTML, actionText, actionHandler) {
+            document.getElementById('modal-title').innerHTML = title;
+            document.getElementById('modal-content').innerHTML = contentHTML;
+            const actionButton = document.getElementById('modal-action-button');
+            
+            actionButton.textContent = actionText;
+            actionButton.onclick = actionHandler;
+
+            document.getElementById('dynamic-modal').classList.remove('hidden');
+            document.getElementById('dynamic-modal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('dynamic-modal').classList.add('hidden');
+            document.getElementById('dynamic-modal').classList.remove('flex');
+        }
+
+        function showCongratulationsModal() {
+            const initialName = userFullName === 'A Python Foundation Student' ? '' : userFullName;
+
+            const contentHTML = `
+                <p class="text-xl text-success font-semibold">
+                    You've achieved a perfect score!
+                </p>
+                <p class="text-lg text-gray-800">
+                    Enter your name below to generate your official course completion certificate.
+                </p>
+                <div class="max-w-sm mx-auto">
+                    <label for="modal-student-name-input" class="block text-sm font-medium text-gray-700 sr-only">Your Full Name</label>
+                    <input 
+                        type="text" 
+                        id="modal-student-name-input" 
+                        placeholder="Your Full Name (e.g., Ada Lovelace)"
+                        class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-secondary focus:border-secondary text-gray-900"
+                        value="${initialName}"
+                        oninput="updateUserFullName(this.value)"
+                    >
+                </div>
+            `;
+            
+            const actionHandler = () => {
+                const inputElement = document.getElementById('modal-student-name-input');
+                const name = inputElement.value.trim();
+                
+                if (name === "") {
+                    // Simple in-modal error feedback
+                    inputElement.placeholder = "Name is required!";
+                    inputElement.classList.add('border-failure', 'ring-failure');
+                    return;
+                }
+
+                // Update final name and render certificate
+                updateUserFullName(name);
+                closeModal();
+                renderCertificate();
+            };
+
+            showModal(
+                '<span class="text-success">🎉 Perfect Score! Congratulations!</span>',
+                contentHTML,
+                'Generate Certificate',
+                actionHandler
+            );
+
+            // Set the close button to just close the modal, leaving the review page visible
+            document.getElementById('modal-action-button').nextElementSibling.onclick = closeModal;
+            document.getElementById('modal-action-button').nextElementSibling.textContent = 'Close';
+        }
+
+
+        // --- RENDER FUNCTIONS ---
+
+        function renderTabs() {
+            const tabsContainer = document.getElementById('roadmap-tabs');
+            tabsContainer.innerHTML = '';
+            
+            // The single tab for the "Crash Course"
+            const buttonClass = getWeekColor(1);
+            const button = document.createElement('button');
+            button.className = `p-3 rounded-xl font-semibold transition duration-150 ${buttonClass} ${currentWeek === 0 ? 'opacity-50' : ''}`;
+            button.textContent = `Crash Course: Foundations`;
+            button.disabled = currentWeek === 0; // Disable tab on dashboard
+            button.onclick = () => {
+                currentWeek = 1;
+                renderApp();
+            };
+            button.classList.add('col-span-4', 'sm:col-span-4'); 
+            tabsContainer.appendChild(button);
+        }
+
+        function renderInitialDashboard() {
+            currentWeek = 0; // Set to 0 to indicate dashboard state
+            const contentDiv = document.createElement('div');
+
+            contentDiv.innerHTML = `
+                <div class="text-center py-10">
+                    <h2 class="text-4xl font-extrabold text-primary mb-4">Welcome to Your Python Launchpad! 🚀</h2>
+                    <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                        This 1-Week Crash Course is designed to give you a **complete, actionable foundation** in Python programming.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 text-left">
+                        <div class="p-4 bg-primary/10 rounded-lg shadow-md border-l-4 border-primary">
+                            <p class="text-3xl font-bold text-primary">10</p>
+                            <p class="text-gray-700 font-medium">Core Modules</p>
+                        </div>
+                        <div class="p-4 bg-secondary/10 rounded-lg shadow-md border-l-4 border-secondary">
+                            <p class="text-3xl font-bold text-secondary">1</p>
+                            <p class="text-gray-700 font-medium">Hands-On Project</p>
+                        </div>
+                        <div class="p-4 bg-success/10 rounded-lg shadow-md border-l-4 border-success">
+                            <p class="text-3xl font-bold text-success">20</p>
+                            <p class="text-gray-700 font-medium">Final Quiz Questions</p>
+                        </div>
+                    </div>
+
+                    <p class="text-lg text-gray-700 mb-8">
+                        You'll cover everything from variables and data types to control flow, lists, dictionaries, and custom functions. 
+                        Your goal is a perfect score on the quiz to unlock your official course certificate!
+                    </p>
+
+                    <button onclick="currentWeek = 1; renderApp();" class="py-4 px-10 bg-primary text-white font-bold text-xl rounded-xl hover:bg-opacity-90 transition duration-300 shadow-lg shadow-primary/50">
+                        Start the 10-Module Crash Course &rarr;
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('main-content').innerHTML = '';
+            document.getElementById('main-content').appendChild(contentDiv);
+            renderTabs(); // Ensure tabs are rendered (though disabled)
+        }
+
+
+        function renderWeeklyContent() {
+            const data = weeklyData[currentWeek];
+            const contentDiv = document.createElement('div');
+            const isWeekComplete = data.videos.every(video => video.url !== YOUTUBE_PLACEHOLDER);
+
+            contentDiv.innerHTML = `
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">${data.title}</h2>
+                <div class="space-y-8">
+                    <div class="p-5 rounded-xl border-l-4 border-primary bg-primary/5">
+                        <h3 class="text-xl font-bold text-primary mb-4 flex items-center">
+                            <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            Key Video Lessons (${data.videos.length} Modules)
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${data.videos.map(video => `
+                                <a href="${video.url === YOUTUBE_PLACEHOLDER ? '#' : video.url}" ${video.url !== YOUTUBE_PLACEHOLDER ? 'target="_blank"' : ''} class="video-link p-4 bg-card rounded-lg border border-gray-200 hover:border-primary shadow-sm flex items-center ${video.url === YOUTUBE_PLACEHOLDER ? 'opacity-70 cursor-default' : ''}">
+                                    <svg class="w-6 h-6 ${video.url === YOUTUBE_PLACEHOLDER ? 'text-gray-400' : 'text-red-600'} flex-shrink-0 mr-3" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4.004a1 1 0 001.555.832l3.864-2.002a1 1 0 000-1.664l-3.864-2.002z" clip-rule="evenodd"></path></svg>
+                                    <span class="text-gray-800 font-medium">${video.title} ${video.url === YOUTUBE_PLACEHOLDER ? '(Placeholder)' : ''}</span>
+                                </a>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="p-5 rounded-xl border-l-4 border-secondary bg-secondary/5">
+                        <h3 class="text-xl font-bold text-secondary mb-3 flex items-center">
+                            <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            Hands-On Project Idea
+                        </h3>
+                        <p class="text-gray-700 font-medium">${data.projectHint}</p>
+                    </div>
+
+                    <button onclick="renderQuiz()" class="w-full py-3 mt-6 bg-primary text-white font-bold text-lg rounded-xl hover:bg-opacity-90 transition duration-150 shadow-md shadow-primary/50">
+                        Test Your Knowledge: Final Quiz (${quizData[currentWeek].length} Questions)
+                    </button>
+                    <button onclick="renderInitialDashboard()" class="w-full py-2 mt-2 bg-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-400 transition duration-150">
+                        &larr; Back to Dashboard
+                    </button>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = '';
+            document.getElementById('main-content').appendChild(contentDiv);
+            renderTabs();
+        }
+
+        function renderQuiz() {
+            const questions = quizData[currentWeek];
+            let quizHTML = `
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2">Final Quiz: Core Concepts Check</h2>
+                <form id="quiz-form" class="space-y-8">
+            `;
+
+            questions.forEach((q, index) => {
+                quizHTML += `
+                    <div class="p-4 bg-gray-50 rounded-lg shadow-inner">
+                        <p class="text-lg font-semibold text-gray-800 mb-3">${index + 1}. ${q.question}</p>
+                        <div class="space-y-3">
+                            ${q.options.map(option => `
+                                <div class="flex items-center">
+                                    <input 
+                                        type="radio" 
+                                        id="q${q.id}-${option.replace(/\s/g, '-')}" 
+                                        name="question-${q.id}" 
+                                        value="${option}" 
+                                        class="text-primary focus:ring-primary w-5 h-5"
+                                        onchange="handleAnswerChange(${q.id}, '${option.replace(/'/g, "\\'")}')"
+                                    >
+                                    <label for="q${q.id}-${option.replace(/\s/g, '-')}" class="quiz-option-label ml-3 p-3 w-full bg-card rounded-lg border border-gray-200 text-gray-700">
+                                        ${option}
+                                    </label>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            quizHTML += `
+                </form>
+                <div class="mt-8 flex justify-between">
+                    <button type="button" onclick="renderWeeklyContent()" class="py-2 px-4 bg-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-400 transition duration-150">
+                        &larr; Back to Modules
+                    </button>
+                    <button type="button" onclick="submitQuiz()" class="py-3 px-6 bg-secondary text-gray-900 font-bold rounded-xl hover:bg-opacity-90 transition duration-150 shadow-md shadow-secondary/50">
+                        Submit Quiz
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('main-content').innerHTML = quizHTML;
+            // Restore previous answers if available
+            questions.forEach(q => {
+                const selected = quizAnswers[q.id];
+                if (selected) {
+                    // Note: This relies on the radio button ID creation logic matching the stored answer string
+                    const radioId = `q${q.id}-${selected.replace(/\s/g, '-')}`; 
+                    const radio = document.getElementById(radioId);
+                    if (radio) radio.checked = true;
+                }
+            });
+        }
+
+        // Keep the selected answer in state
+        function handleAnswerChange(questionId, selectedOption) {
+            quizAnswers[questionId] = selectedOption;
+        }
+
+        function submitQuiz() {
+            const questions = quizData[currentWeek];
+            let score = 0;
+            const requiredScore = questions.length;
+
+            // Calculate score
+            questions.forEach(q => {
+                const selectedAnswer = quizAnswers[q.id];
+                if (selectedAnswer === q.answer) {
+                    score++;
+                }
+            });
+            
+            // Show review screen
+            renderReview(score, requiredScore);
+
+            // If perfect score, immediately show the congratulations modal
+            if (score === requiredScore) {
+                showCongratulationsModal();
+            }
+        }
+
+        function renderReview(score, requiredScore) {
+            const questions = quizData[currentWeek];
+            let reviewHTML = `
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Quiz Review: Comprehensive Check</h2>
+                
+                <div class="p-6 mb-8 rounded-xl text-center shadow-xl ${score === requiredScore ? 'bg-success/10 border-success' : 'bg-failure/10 border-failure'} border-2">
+                    <p class="text-2xl font-semibold text-gray-700">Your Score:</p>
+                    <p class="text-5xl font-extrabold ${score === requiredScore ? 'text-success' : 'text-failure'} my-2">
+                        ${score} / ${requiredScore}
+                    </p>
+                    <p class="text-lg text-gray-600">${score === requiredScore ? 'Perfect score! You have mastered the Python foundations.' : 'Great job completing the quiz! Review the answers below to improve.'}</p>
+                </div>
+
+                ${score === requiredScore ? `
+                    <div class="p-6 mb-8 rounded-xl text-center bg-success/20 border-4 border-success shadow-2xl animate-pulse">
+                        <h3 class="text-3xl font-extrabold text-success mb-2">🎉 COURSE COMPLETED! 🎉</h3>
+                        <p class="text-xl text-gray-800 font-medium mb-4">You scored 100% and have officially mastered all the fundamental concepts of Python covered in this crash course.</p>
+                        
+                        <div class="mb-4 max-w-sm mx-auto">
+                            <label for="review-student-name-input" class="block text-lg font-semibold text-gray-800 mb-2">
+                                Enter your name for the Certificate:
+                            </label>
+                            <input 
+                                type="text" 
+                                id="review-student-name-input" 
+                                placeholder="e.g., Jane Doe"
+                                class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary text-gray-900"
+                                value="${userFullName === 'A Python Foundation Student' ? '' : userFullName}"
+                                oninput="updateUserFullName(this.value)"
+                            >
+                        </div>
+
+                        <button onclick="renderCertificate()" class="mt-2 py-3 px-6 bg-secondary text-gray-900 font-bold text-lg rounded-xl hover:bg-yellow-400 transition duration-150 shadow-md">
+                            Generate Completion Certificate
+                        </button>
+                    </div>
+                ` : ''}
+
+                <div class="space-y-6">
+            `;
+
+            questions.forEach((q, index) => {
+                const userChoice = quizAnswers[q.id];
+                const isCorrect = userChoice === q.answer;
+
+                reviewHTML += `
+                    <div class="p-5 rounded-lg border-2 ${isCorrect ? 'border-success bg-success/5' : 'border-failure bg-failure/5'}">
+                        <p class="text-lg font-bold text-gray-900 mb-3">${index + 1}. ${q.question}</p>
+                        
+                        <div class="space-y-2 text-sm">
+                            <p class="font-semibold text-gray-700">Your Answer: 
+                                <span class="p-1 rounded ${isCorrect ? 'bg-success text-white' : 'bg-failure text-white'} font-mono">${userChoice || 'No Answer'}</span>
+                                ${!isCorrect && userChoice ? '<span class="text-failure ml-2">(Incorrect)</span>' : isCorrect ? '<span class="text-success ml-2">(Correct)</span>' : ''}
+                            </p>
+                            
+                            ${!isCorrect ? `
+                                <p class="font-semibold text-gray-700">Correct Answer: 
+                                    <span class="p-1 rounded bg-success text-white font-mono">${q.answer}</span>
+                                </p>
+                            ` : ''}
+
+                            <div class="p-3 mt-3 text-gray-600 bg-gray-100 rounded border border-gray-200">
+                                <span class="font-bold">Explanation:</span> ${q.explanation}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            reviewHTML += `
+                </div>
+                <div class="mt-8">
+                    <button type="button" onclick="renderInitialDashboard()" class="py-2 px-4 bg-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-400 transition duration-150">
+                        &larr; Return to Dashboard
+                    </button>
+                    <button type="button" onclick="renderQuiz()" class="ml-4 py-2 px-4 bg-primary text-white font-semibold rounded-lg hover:bg-opacity-90 transition duration-150">
+                        Retry Quiz
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('main-content').innerHTML = reviewHTML;
+        }
+
+        function renderCertificate() {
+            const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            const finalName = userFullName === 'A Python Foundation Student' ? 'A Dedicated Python Learner' : userFullName;
+
+            const certificateHTML = `
+                <div class="p-10 border-8 border-primary rounded-xl shadow-2xl bg-card max-w-4xl mx-auto my-10" style="min-height: 600px; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100"><text x="50%" y="95%" font-family="Verdana" font-size="1.5" fill="#f3f4f6" text-anchor="middle">PYTHON FOUNDATIONS CERTIFICATE</text></svg>'); background-repeat: no-repeat; background-position: bottom; background-size: 90% auto;">
+                    <div class="text-center">
+                        <h1 class="text-6xl font-extrabold text-primary mb-4" style="font-family: 'Times New Roman', serif;">Certificate of Completion</h1>
+                        <p class="text-2xl text-gray-600 mb-8">This certifies that</p>
+                        
+                        <h2 class="text-6xl font-serif font-bold text-gray-900 mb-10 border-b-4 border-secondary pb-2 inline-block px-10">
+                            ${finalName}
+                        </h2>
+
+                        <p class="text-2xl text-gray-700 mb-6">
+                            has successfully completed the requirements for the
+                        </p>
+                        
+                        <h3 class="text-4xl font-extrabold text-primary mb-10">
+                            Comprehensive Python Foundations: 1-Week Crash Course
+                        </h3>
+
+                        <div class="grid grid-cols-2 gap-10 mt-12">
+                            <div class="text-center">
+                                <p class="text-xl text-gray-800 font-bold mb-1">Date Issued</p>
+                                <p class="text-xl text-gray-600 border-t border-gray-400 pt-1">${date}</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-xl text-gray-800 font-bold mb-1">Instructor Signature</p>
+                                <p class="text-xl text-primary font-serif italic border-t border-gray-400 pt-1">
+                                    A. I. Coach
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-6 p-4 bg-gray-100 rounded-lg shadow-md print:hidden">
+                    <button onclick="window.print()" class="py-3 px-6 bg-success text-white font-bold text-lg rounded-xl hover:bg-opacity-90 transition duration-150 shadow-md">
+                        🖨️ Print/Save Certificate as PDF
+                    </button>
+                    <button onclick="renderReview(${quizData[currentWeek].length}, ${quizData[currentWeek].length})" class="ml-4 py-3 px-6 bg-primary text-white font-bold text-lg rounded-xl hover:bg-opacity-90 transition duration-150 shadow-md">
+                        &larr; Back to Review
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('certificate-print-area').innerHTML = certificateHTML;
+            document.getElementById('main-content').innerHTML = certificateHTML;
+        }
+
+        function renderApp() {
+            if (currentWeek === 0) {
+                renderInitialDashboard();
+            } else {
+                renderWeeklyContent();
+            }
+        }
+
+        // --- INITIALIZATION ---
+        function init() {
+            renderApp(); // Start on the dashboard
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
